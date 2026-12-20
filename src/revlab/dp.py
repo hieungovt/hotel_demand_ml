@@ -9,7 +9,8 @@ arrives, of fare class j with probability lam[t, j]. With x rooms left,
 and the optimal policy accepts class j iff r_j >= bid price V_{t+1}(x) - V_{t+1}(x-1).
 
 EMSR-b (Belobaba 1992) sets nested protection levels from normal approximations of class
-demand; FCFS accepts every request while rooms remain. Policies are compared by Monte Carlo
+demand; it is evaluated both static (set once) and re-optimised 20 times over the booking
+horizon on the remaining demand forecast, as revenue-management systems run it. FCFS accepts every request while rooms remain. Policies are compared by Monte Carlo
 simulation with common random numbers (identical demand paths for every policy), and the
 revenue-per-available-room (RevPAR) lift is reported with paired bootstrap 95% CIs.
 """
@@ -102,7 +103,11 @@ def run_policy(arrivals: np.ndarray, fares: np.ndarray, capacity: int, policy: s
     rev = np.zeros(P)
     prot = None
     if policy == "emsr_b":
-        prot = np.concatenate([[0.0], np.asarray(protection, float)])  # protect for higher classes
+        protection = np.asarray(protection, float)
+        if protection.ndim == 1:  # static levels -> same for every period
+            protection = np.tile(protection, (T, 1))
+        # column k = rooms protected for classes above k (class 0 protects nothing)
+        prot = np.column_stack([np.zeros(T), protection])
     for t in range(T):
         c = arrivals[:, t]
         has = c >= 0
@@ -111,11 +116,29 @@ def run_policy(arrivals: np.ndarray, fares: np.ndarray, capacity: int, policy: s
         if policy == "dp":
             ok &= fares[cc] >= bid[t, x] - 1e-9
         elif policy == "emsr_b":
-            ok &= x > np.floor(prot[cc] + 1e-9)
+            ok &= x > np.floor(prot[t, cc] + 1e-9)
         rev += np.where(ok, fares[cc], 0.0)
         x -= ok.astype(int)
     sold = capacity - x
     return {"revenue": rev, "sold": sold}
+
+
+def emsr_b_schedule(lam: np.ndarray, fares, dispersion_size: float | None = None,
+                    n_reopt: int = 20) -> np.ndarray:
+    """EMSR-b protection levels re-optimised ``n_reopt`` times over the horizon using the
+    expected *remaining* demand by class (how EMSR-b is run in practice). Returns (T, K-1)."""
+    T, K = lam.shape
+    rem = np.cumsum(lam[::-1], axis=0)[::-1]  # remaining mean demand from t onwards
+    var_b = np.cumsum((lam * (1 - lam))[::-1], axis=0)[::-1]
+    checkpoints = np.unique(np.linspace(0, T - 1, n_reopt).astype(int))
+    out = np.zeros((T, K - 1))
+    for i, c in enumerate(checkpoints):
+        mean = np.maximum(rem[c], 1e-9)
+        var = var_b[c] + (mean ** 2 / dispersion_size if dispersion_size else 0.0)
+        y = emsr_b(fares, mean, np.sqrt(var))
+        end = checkpoints[i + 1] if i + 1 < len(checkpoints) else T
+        out[c:end] = y
+    return out
 
 
 def bootstrap_ratio_ci(a: np.ndarray, b: np.ndarray, n_boot: int = 2000, seed: int = 0,
@@ -146,10 +169,12 @@ def compare_policies(lam: np.ndarray, fares, capacity: int, n_paths: int = 10000
             var = var + mean ** 2 / dispersion_size
         class_sd = np.sqrt(var)
     prot = emsr_b(fares, mean, class_sd)
+    sched = emsr_b_schedule(lam, fares, dispersion_size)
     arr = simulate_arrivals(lam, n_paths, seed, dispersion_size)
     res = {
         "fcfs": run_policy(arr, fares, capacity, "fcfs"),
-        "emsr_b": run_policy(arr, fares, capacity, "emsr_b", protection=prot),
+        "emsr_b_static": run_policy(arr, fares, capacity, "emsr_b", protection=prot),
+        "emsr_b": run_policy(arr, fares, capacity, "emsr_b", protection=sched),
         "dp": run_policy(arr, fares, capacity, "dp", bid=dp["bid"]),
     }
     summary = {}
@@ -162,7 +187,7 @@ def compare_policies(lam: np.ndarray, fares, capacity: int, n_paths: int = 10000
             "load_factor": float(v["sold"].mean() / capacity),
         }
     lifts = {}
-    for a, b in [("dp", "emsr_b"), ("dp", "fcfs"), ("emsr_b", "fcfs")]:
+    for a, b in [("dp", "emsr_b"), ("dp", "fcfs"), ("emsr_b", "fcfs"), ("dp", "emsr_b_static")]:
         est, lo, hi = bootstrap_ratio_ci(res[a]["revenue"], res[b]["revenue"], n_boot, seed)
         lifts[f"{a}_vs_{b}"] = {"lift_pct": est, "ci95": [lo, hi]}
     return {
@@ -171,6 +196,7 @@ def compare_policies(lam: np.ndarray, fares, capacity: int, n_paths: int = 10000
         "expected_total_demand": float(mean.sum()),
         "demand_to_capacity": float(mean.sum() / capacity),
         "dp_expected_value": dp["value"], "emsr_b_protection_levels": prot.tolist(),
+        "emsr_b_reoptimizations": 20,
         "policies": summary, "lifts": lifts, "_dp": dp, "_raw": res,
     }
 
@@ -190,12 +216,16 @@ def build_lambda(demand_bucket_class: np.ndarray, max_prob: float = 0.3) -> np.n
 
 
 def calibrate_from_data(df: pd.DataFrame, hotel: str = "City Hotel", n_classes: int = 4,
-                        months: list | None = None, lead_buckets=None) -> dict:
+                        months: list | None = None, lead_buckets=None,
+                        net_of_cancellations: bool = True) -> dict:
     """Fare classes, demand by lead-time bucket and capacity for one hotel.
 
-    - fare classes: ADR quantile groups (class fare = mean ADR in the group);
-    - nightly demand: requests covering each stay night (all bookings), net of the
-      hotel's cancellation rate so that demand represents firm requests;
+    - fare classes: quantile groups of the *relative* rate (ADR / mean ADR of the same
+      arrival week), so classes reflect price discrimination within a night rather than
+      seasonality; class fare = mean relative rate x mean ADR of the scenario's nights;
+    - nightly demand: requests covering each stay night (all bookings), by default net of
+      the hotel's cancellation rate so that demand represents firm requests (set
+      ``net_of_cancellations=False`` for a gross-request, capacity-tight scenario);
     - overdispersion: negative binomial fitted (scipy) to nightly net request totals;
     - capacity: 99th percentile of nightly occupied rooms (no inventory data exists).
     """
@@ -203,10 +233,11 @@ def calibrate_from_data(df: pd.DataFrame, hotel: str = "City Hotel", n_classes: 
 
     lead_buckets = lead_buckets or LEAD_BUCKETS
     d = df.loc[(df["hotel"] == hotel) & (df["adr"] > 0) & (df["nights"] > 0)].copy()
-    edges = np.quantile(d["adr"], np.linspace(0, 1, n_classes + 1))
-    d["fare_class"] = np.clip(np.searchsorted(edges, d["adr"], side="right") - 1, 0, n_classes - 1)
+    d["rel"] = d["adr"] / d.groupby("week_start")["adr"].transform("mean")
+    edges = np.quantile(d["rel"], np.linspace(0, 1, n_classes + 1))
+    d["fare_class"] = np.clip(np.searchsorted(edges, d["rel"], side="right") - 1, 0, n_classes - 1)
     d["fare_class"] = n_classes - 1 - d["fare_class"]  # 0 = highest fare
-    fares = d.groupby("fare_class")["adr"].mean().sort_index().to_numpy()
+    rel_fares = d.groupby("fare_class")["rel"].mean().sort_index().to_numpy()
 
     # expand stays to nights
     n = d["nights"].to_numpy()
@@ -214,6 +245,7 @@ def calibrate_from_data(df: pd.DataFrame, hotel: str = "City Hotel", n_classes: 
     offs = np.concatenate([np.arange(k) for k in n])
     night = d["arrival_date"].to_numpy()[rep] + offs.astype("timedelta64[D]")
     ex = pd.DataFrame({"night": night, "canceled": d["is_canceled"].to_numpy()[rep],
+                       "adr": d["adr"].to_numpy()[rep],
                        "lead": d["lead_time"].to_numpy()[rep] + offs,
                        "cls": d["fare_class"].to_numpy()[rep]})
     lo, hi = d["arrival_date"].min(), d["arrival_date"].max()
@@ -224,13 +256,14 @@ def calibrate_from_data(df: pd.DataFrame, hotel: str = "City Hotel", n_classes: 
         ex = ex.loc[pd.DatetimeIndex(ex["night"]).month.isin(months)]
     n_nights = ex["night"].nunique()
     cancel_rate = float(ex["canceled"].mean())
-    nightly_net = ex.loc[ex["canceled"] == 0].groupby("night").size()
-    nb = fit_negbin(nightly_net.to_numpy())
+    fares = rel_fares * float(ex["adr"].mean())
+    nightly = (ex.loc[ex["canceled"] == 0] if net_of_cancellations else ex).groupby("night").size()
+    nb = fit_negbin(nightly.to_numpy())
     lb = np.array([b[0] for b in lead_buckets] + [10_000])
     ex["bucket"] = np.clip(np.searchsorted(lb, ex["lead"], side="right") - 1, 0, len(lead_buckets) - 1)
     counts = (ex.groupby(["bucket", "cls"]).size().unstack(fill_value=0)
               .reindex(index=range(len(lead_buckets)), columns=range(n_classes), fill_value=0))
-    dem = counts.to_numpy(float) / n_nights * (1 - cancel_rate)
+    dem = counts.to_numpy(float) / n_nights * ((1 - cancel_rate) if net_of_cancellations else 1.0)
     dem = dem[::-1]  # far -> near
     return {
         "hotel": hotel, "fares": fares.tolist(), "capacity": capacity,
@@ -238,4 +271,5 @@ def calibrate_from_data(df: pd.DataFrame, hotel: str = "City Hotel", n_classes: 
         "expected_net_requests_per_night": float(dem.sum()),
         "cancel_rate": cancel_rate, "negbin_size": float(nb["size"]),
         "negbin_mu": float(nb["mu"]), "n_nights": int(n_nights), "months": months,
+        "net_of_cancellations": net_of_cancellations,
     }

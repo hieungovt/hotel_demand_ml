@@ -50,11 +50,13 @@ def hausman(fe_params: pd.Series, fe_cov: pd.DataFrame, re_params: pd.Series,
     note = ""
     if eig.min() <= 0:
         note = "V_FE - V_RE not positive definite; generalized inverse used"
-    stat = float(d @ np.linalg.pinv(v) @ d)
+    stat = abs(float(d @ np.linalg.pinv(v) @ d))
     tol = max(eig.max(), 0) * 1e-10
-    df = int((eig > tol).sum()) or len(common)
-    stat = abs(stat)
+    rank = int((eig > tol).sum())
+    df = len(common)  # conventional choice: number of common coefficients
     p = float(stats.chi2.sf(stat, df))
+    if rank < df:
+        note = (note + "; " if note else "") + f"rank of V_FE - V_RE is {rank} < {df}"
     return HausmanResult(
         statistic=stat,
         df=df,

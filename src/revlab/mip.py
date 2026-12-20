@@ -246,12 +246,13 @@ def brute_force(inst: PricingInstance) -> float:
 def instance_from_data(df: pd.DataFrame, hotel: str = "City Hotel", n_rooms: int = 5,
                        n_weeks: int = 12, multipliers=(0.8, 0.9, 1.0, 1.1, 1.2, 1.3),
                        elasticity: float = -1.2, upgrade_cost: float = 10.0,
-                       capacity: dict | None = None) -> PricingInstance:
+                       capacity: dict | None = None, realized: bool = True) -> PricingInstance:
     """Build the default instance from the last ``n_weeks`` full weeks of ``hotel``.
 
-    Base demand = booked room-nights per room type and week (all requests, so the
-    optimiser sees unconstrained demand) at the observed mean ADR; demand at other grid
-    prices follows a constant-elasticity curve with the supplied elasticity.
+    Base demand = realized (non-cancelled) room-nights per room type and arrival week at
+    the observed mean ADR (``realized=False`` uses all booked room-nights); demand at other
+    grid prices follows a constant-elasticity curve with the supplied (assumed) elasticity.
+    Capacity = estimated rooms x 7 nights.
     """
     from .data import priced_stays
 
@@ -263,9 +264,11 @@ def instance_from_data(df: pd.DataFrame, hotel: str = "City Hotel", n_rooms: int
     days = s.groupby("week_start")["arrival_date"].nunique()
     full = days.index[days == 7]
     weeks = list(sorted(full)[-n_weeks:])
+    s["realized_nights"] = s["nights"] * (1 - s["is_canceled"])
+    demand_col = "realized_nights" if realized else "nights"
     g = (s.loc[s["week_start"].isin(weeks) & s["reserved_room_type"].isin(rooms)]
          .groupby(["reserved_room_type", "week_start"])
-         .agg(rn=("nights", "sum"), adr=("adr", "mean")))
+         .agg(rn=(demand_col, "sum"), adr=("adr", "mean")))
     pr = (s.loc[s["week_start"].isin(weeks) & s["reserved_room_type"].isin(rooms)]
           .groupby("reserved_room_type")["adr"].mean().sort_values())
     rooms = list(pr.index)  # quality ladder = ascending reference price

@@ -82,7 +82,7 @@ def common_support(ps: np.ndarray, t: np.ndarray) -> np.ndarray:
     return (ps >= lo) & (ps <= hi)
 
 
-def rosenbaum_bounds(y_t: np.ndarray, y_c: np.ndarray, gammas=(1, 1.5, 2, 3, 5, 8, 12, 20)) -> list:
+def rosenbaum_bounds(y_t: np.ndarray, y_c: np.ndarray, gammas=(1, 2, 5, 10, 20, 50, 100, 200)) -> list:
     """McNemar-type Rosenbaum bounds for matched pairs with a binary outcome.
 
     Among discordant pairs, under hidden bias Gamma the chance the treated unit is the one
