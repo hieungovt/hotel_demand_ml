@@ -3,13 +3,13 @@ FastAPI REST API for Hotel Booking Predictions
 CRISP-DM Phase 6: Deployment
 """
 
+import os
+import sys
+from typing import List
+
+import pandas as pd
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from typing import List, Optional
-import pandas as pd
-import numpy as np
-import sys
-import os
 
 # Add src to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))

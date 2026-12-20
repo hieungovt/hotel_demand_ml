@@ -4,9 +4,8 @@ CRISP-DM Phase 3: Data Preparation
 """
 
 import pandas as pd
-import numpy as np
-from sklearn.preprocessing import LabelEncoder, StandardScaler
 from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder
 
 
 def load_data(filepath: str) -> pd.DataFrame:
@@ -186,7 +185,7 @@ if __name__ == "__main__":
     print(f"After cleaning: {len(df)} records")
 
     df = engineer_features(df)
-    print(f"Features engineered")
+    print("Features engineered")
 
     X_train, X_test, y_train, y_test, features = prepare_classification_data(df)
     print(f"Classification data: {X_train.shape}, {X_test.shape}")

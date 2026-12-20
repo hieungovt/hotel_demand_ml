@@ -3,22 +3,22 @@ Classification Model Module
 CRISP-DM Phase 4: Modeling - Cancellation Prediction
 """
 
-import pandas as pd
+import os
+
+import joblib
 import numpy as np
+import pandas as pd
+import xgboost as xgb
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import (
     accuracy_score,
+    classification_report,
+    f1_score,
     precision_score,
     recall_score,
-    f1_score,
     roc_auc_score,
-    classification_report,
-    confusion_matrix,
 )
 from sklearn.model_selection import GridSearchCV
-import xgboost as xgb
-import joblib
-import os
 
 
 class CancellationClassifier:
@@ -148,9 +148,9 @@ class CancellationClassifier:
 if __name__ == "__main__":
     # Example usage
     from preprocessing import (
-        load_data,
         clean_data,
         engineer_features,
+        load_data,
         prepare_classification_data,
     )
 

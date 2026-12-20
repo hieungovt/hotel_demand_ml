@@ -4,6 +4,26 @@ Integration tests for the FastAPI endpoints.
 
 import pytest
 
+# Tests that only exercise request validation run even without trained models.
+_VALIDATION_ONLY = {
+    "test_predict_cancellation_invalid_input",
+    "test_predict_cancellation_missing_required_fields",
+}
+
+
+@pytest.fixture(autouse=True)
+def _skip_without_models(request, client):
+    """Model-backed endpoints return 503 when the (git-ignored) model files are absent,
+    e.g. in CI. Skip those tests instead of failing."""
+    cls = request.node.cls.__name__ if request.node.cls else ""
+    if request.node.name in _VALIDATION_ONLY:
+        return
+    loaded = client.get("/health").json()["models_loaded"]
+    if cls in ("TestCancellationPrediction", "TestBatchPrediction") and not loaded["classification"]:
+        pytest.skip("classification model not available")
+    if cls == "TestDemandForecast" and not loaded["time_series"]:
+        pytest.skip("demand model not available")
+
 
 class TestHealthEndpoint:
     """Tests for the /health endpoint."""
