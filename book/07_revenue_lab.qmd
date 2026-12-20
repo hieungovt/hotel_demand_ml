@@ -1,0 +1,42 @@
+# Revenue Management Lab {#sec-revenue-lab}
+
+This chapter extends the CRISP-DM project from prediction to decisions: pricing,
+capacity control and causal questions about booking policies. The code lives in
+`src/revlab/`, and `python scripts/run_lab.py` reproduces every number. The full results,
+with all tables and figures, are in `reports/REVENUE_LAB_REPORT.md`.
+
+## Methods
+
+| Gap | Approach |
+|---|---|
+| Panel data | Weekly hotel × room type × market segment panel; pooled, fixed-effects and random-effects models; Hausman test |
+| Instrumental variables | 2SLS with leave-one-out same-room, same-week prices from other segments and channels; first-stage F, Kleibergen-Paap vs Stock-Yogo, overidentification and endogeneity tests |
+| SciPy | `curve_fit` demand curves, `minimize` revenue-optimal prices, `scipy.stats` arrival-rate distributions |
+| Difference-in-differences | Lisbon tourist tax vs Algarve, event study, placebo dates, randomization inference |
+| Matching | Propensity-score matching for the Non Refund cancellation puzzle, balance diagnostics, IPW, Rosenbaum bounds |
+| Uplift | T-/X-learner and class transformation, Qini curves and AUQC |
+| Mixed-integer programming | Price-level and room-allocation MIP solved with HiGHS and Gurobi |
+| Dynamic programming | Bellman capacity control vs EMSR-b vs FCFS, Monte Carlo RevPAR lift with bootstrap CIs |
+
+## Results
+
+```{python}
+#| echo: false
+import json
+from pathlib import Path
+r = json.loads(Path("../reports/results.json").read_text())
+h = r["panel"]["hausman"]
+iv = r["iv"]["week_fe_z_seg"]
+m = r["matching"]
+lift = r["dp"]["city_all_year_net"]["lifts"]["dp_vs_emsr_b"]
+print(f"Hausman: chi2({h['df']}) = {h['statistic']:.1f}, preferred = {h['preferred']}")
+print(f"Elasticity: OLS {iv['ols']['elasticity']:.2f} vs 2SLS {iv['tsls']['elasticity']:.2f} "
+      f"(KP F = {iv['first_stage']['f_kleibergen_paap']:.0f})")
+print(f"Non Refund: naive {100*m['naive_diff']:.1f} pts -> matched ATT {100*m['att_matched']:.1f} pts")
+print(f"DP vs EMSR-b RevPAR lift: {lift['lift_pct']:.2f}% "
+      f"[{lift['ci95'][0]:.2f}, {lift['ci95'][1]:.2f}]")
+```
+
+![Capacity control: RevPAR lift with 95% CIs](../reports/figures/dp_revpar_lift.png)
+
+![DiD event study and randomization inference](../reports/figures/did_event_study_ri.png)
