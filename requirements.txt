@@ -16,6 +16,16 @@ statsmodels>=0.14.0
 prophet>=1.1.0
 cmdstanpy>=1.2.0
 
+# Revenue Management Lab (econometrics, causal inference, optimization)
+scipy>=1.10.0
+linearmodels>=5.3
+highspy>=1.7.0
+# Gurobi: the pip wheel ships a size-limited licence (<= 2000 vars/constraints);
+# the lab skips Gurobi gracefully if it is missing or unlicensed.
+gurobipy>=11.0.0
+# Optional: Snowflake loader (only used when SNOWFLAKE_* env vars are set)
+# snowflake-connector-python[pandas]>=3.0.0
+
 # API
 fastapi>=0.104.0
 uvicorn>=0.24.0

@@ -34,7 +34,11 @@ RUN pip install --no-cache /wheels/*
 # Copy application code
 COPY src/ ./src/
 COPY api/ ./api/
-COPY models/ ./models/
+# Revenue-lab results served by /revlab/results
+COPY reports/ ./reports/
+# Trained model files are git-ignored; mount them at /app/models (see docker-compose.yml).
+# Without them the model-backed endpoints return 503 and the /revlab endpoints still work.
+RUN mkdir -p ./models
 
 # Change ownership to non-root user
 RUN chown -R appuser:appuser /app

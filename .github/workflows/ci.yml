@@ -3,7 +3,7 @@ name: CI/CD
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, "feature/**"]
   pull_request:
     branches: [main, master]
 
@@ -34,7 +34,7 @@ jobs:
       
       - name: Lint with Ruff
         run: |
-          ruff check src/ api/ --ignore E501
+          ruff check src/ api/ scripts/ --ignore E501
       
       - name: Run tests
         run: |
