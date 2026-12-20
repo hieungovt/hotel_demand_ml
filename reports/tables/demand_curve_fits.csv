@@ -1,0 +1,10 @@
+cell,model,params,rmse,aic,at_bound
+City Hotel|A,constant_elasticity,"[1550.9298, -0.0]",502.933,1422.26,True
+City Hotel|A,linear,"[1550.9298, 0.0]",502.933,1422.26,True
+City Hotel|A,logit,"[5212.0649, -0.8589, 0.0]",502.933,1424.26,True
+City Hotel|D,constant_elasticity,"[364.8482, -0.0]",210.007,1201.76,True
+City Hotel|D,linear,"[364.8482, 0.0]",210.007,1201.76,True
+City Hotel|D,logit,"[1364.8769, -1.0083, 0.0]",210.007,1203.76,True
+Resort Hotel|A,constant_elasticity,"[783.9912, -0.0]",226.688,1240.57,True
+Resort Hotel|A,linear,"[783.9912, 0.0]",226.688,1240.57,True
+Resort Hotel|A,logit,"[3080.3626, -1.0747, 0.0]",226.688,1242.57,True

@@ -1,0 +1,1718 @@
+{
+  "generated_by": "scripts/run_lab.py",
+  "settings": {
+    "n_paths": 10000,
+    "n_boot": 1000
+  },
+  "data": {
+    "n_bookings": 119390,
+    "arrival_start": "2015-07-01",
+    "arrival_end": "2017-08-31",
+    "n_arrival_weeks": 114,
+    "cancel_rate_by_deposit": {
+      "No Deposit": 0.2838,
+      "Non Refund": 0.9936,
+      "Refundable": 0.2222
+    },
+    "bookings_by_deposit": {
+      "No Deposit": 104641,
+      "Non Refund": 14587,
+      "Refundable": 162
+    },
+    "panel_rows": 3818,
+    "panel_entities": 42,
+    "panel_weeks": 114,
+    "panel_min_weeks_per_entity": 30
+  },
+  "panel": {
+    "n_obs": 3818,
+    "n_entities": 42,
+    "n_weeks": 114,
+    "dependent": "log_room_nights",
+    "pooled_ols": {
+      "log_price": {
+        "coef": -0.7690078311639792,
+        "se": 0.23552914565939564,
+        "pvalue": 0.0011042371582288403
+      },
+      "lead_time": {
+        "coef": 0.008988332645537866,
+        "se": 0.0013439894255567561,
+        "pvalue": 2.5957055422775853e-11
+      },
+      "weekend_share": {
+        "coef": 0.3058816144865688,
+        "se": 0.19955472127005583,
+        "pvalue": 0.12540307827165395
+      }
+    },
+    "fe_twoway_clustered": {
+      "log_price": {
+        "coef": 0.4632787715137982,
+        "se": 0.1699179122104947,
+        "pvalue": 0.006431769708134539
+      },
+      "lead_time": {
+        "coef": 0.00387774557120213,
+        "se": 0.0008878585209147337,
+        "pvalue": 1.2914193907943927e-05
+      },
+      "weekend_share": {
+        "coef": 0.15538300725814047,
+        "se": 0.14848147840334344,
+        "pvalue": 0.29540823754812257
+      }
+    },
+    "fe_entity": {
+      "log_price": {
+        "coef": 0.47960592869381025,
+        "se": 0.05200394794218709,
+        "pvalue": 4.7097913789202446e-20
+      },
+      "lead_time": {
+        "coef": 0.003954866817218706,
+        "se": 0.0002966839409027983,
+        "pvalue": 1.2046530006488468e-39
+      },
+      "weekend_share": {
+        "coef": 0.2245969245122052,
+        "se": 0.08584068290087052,
+        "pvalue": 0.00892069633354137
+      }
+    },
+    "random_effects": {
+      "log_price": {
+        "coef": 0.4561056009711939,
+        "se": 0.05196114952867952,
+        "pvalue": 2.472672105145762e-18
+      },
+      "lead_time": {
+        "coef": 0.004053167879884827,
+        "se": 0.00029688584404972436,
+        "pvalue": 1.8235860086665755e-41
+      },
+      "weekend_share": {
+        "coef": 0.224403816985074,
+        "se": 0.08619077539413945,
+        "pvalue": 0.00926161605104927
+      }
+    },
+    "re_theta_mean": 0.9096831194622682,
+    "rsquared_within_fe": 0.1548565285341219,
+    "hausman": {
+      "statistic": 92.85660526581135,
+      "df": 8,
+      "pvalue": 1.2217794221159837e-16,
+      "preferred": "fixed_effects",
+      "coef_diff": {
+        "log_price": 0.023500327722616343,
+        "lead_time": -9.830106266612085e-05,
+        "weekend_share": 0.00019310752713119772,
+        "sin1": 0.0013626835334165088,
+        "cos1": 0.0031699613533561627,
+        "sin2": -0.0015932899230746075,
+        "cos2": 0.00010470056335851186,
+        "trend": 0.001337252143253087
+      },
+      "note": "V_FE - V_RE not positive definite; generalized inverse used; rank of V_FE - V_RE is 1 < 8"
+    }
+  },
+  "iv": {
+    "week_fe_z_seg": {
+      "instruments": [
+        "z_seg"
+      ],
+      "controls": [
+        "lead_time",
+        "weekend_share"
+      ],
+      "n_obs": 3638,
+      "n_entities": 42,
+      "n_weeks": 114,
+      "ols": {
+        "elasticity": 0.4213913055440801,
+        "se": 0.1665194529062085
+      },
+      "tsls": {
+        "elasticity": 0.7501338858744984,
+        "se": 0.276730772122159,
+        "ci95": [
+          0.2077515391011059,
+          1.2925162326478907
+        ],
+        "pvalue": 0.00671415027569589
+      },
+      "first_stage": {
+        "coefs": {
+          "z_seg": 0.5839405271277406
+        },
+        "f_conventional": 1442.0572207742628,
+        "f_kleibergen_paap": 109.31222737121203,
+        "partial_r2": 0.29297855674815143,
+        "stock_yogo_10pct_size_cv": 16.38,
+        "weak_by_stock_yogo": false,
+        "weak_by_rule_of_thumb_10": false
+      },
+      "endogeneity": {
+        "dwh_control_function_robust_stat": 4.853978974836389,
+        "dwh_control_function_robust_p": 0.027582434324601213,
+        "wu_hausman_stat": 14.871478071843182,
+        "wu_hausman_p": 0.00011708335690585793
+      },
+      "time_effects": "week"
+    },
+    "week_fe_z_chan": {
+      "instruments": [
+        "z_chan"
+      ],
+      "controls": [
+        "lead_time",
+        "weekend_share"
+      ],
+      "n_obs": 3618,
+      "n_entities": 42,
+      "n_weeks": 114,
+      "ols": {
+        "elasticity": 0.4263366134919741,
+        "se": 0.1678971872818973
+      },
+      "tsls": {
+        "elasticity": 0.7101029404336225,
+        "se": 0.26812603508008526,
+        "ci95": [
+          0.1845855683591323,
+          1.2356203125081127
+        ],
+        "pvalue": 0.008087560183071536
+      },
+      "first_stage": {
+        "coefs": {
+          "z_chan": 0.5730551891564151
+        },
+        "f_conventional": 1498.117929258298,
+        "f_kleibergen_paap": 119.71180589792041,
+        "partial_r2": 0.30215455756261156,
+        "stock_yogo_10pct_size_cv": 16.38,
+        "weak_by_stock_yogo": false,
+        "weak_by_rule_of_thumb_10": false
+      },
+      "endogeneity": {
+        "dwh_control_function_robust_stat": 4.217058567534919,
+        "dwh_control_function_robust_p": 0.04001947881073233,
+        "wu_hausman_stat": 11.4846661623471,
+        "wu_hausman_p": 0.0007092416453699645
+      },
+      "time_effects": "week"
+    },
+    "week_fe_both": {
+      "instruments": [
+        "z_seg",
+        "z_chan"
+      ],
+      "controls": [
+        "lead_time",
+        "weekend_share"
+      ],
+      "n_obs": 3615,
+      "n_entities": 42,
+      "n_weeks": 114,
+      "ols": {
+        "elasticity": 0.42553333431872126,
+        "se": 0.16777713743745024
+      },
+      "tsls": {
+        "elasticity": 0.7261996201368086,
+        "se": 0.27063400711522295,
+        "ci95": [
+          0.1957667131992149,
+          1.2566325270744023
+        ],
+        "pvalue": 0.007289361207115506
+      },
+      "first_stage": {
+        "coefs": {
+          "z_seg": 0.2728056641171123,
+          "z_chan": 0.32787076175945346
+        },
+        "f_conventional": 778.0333238167797,
+        "f_kleibergen_paap": 57.221777687652065,
+        "partial_r2": 0.31046407740178183,
+        "stock_yogo_10pct_size_cv": 19.93,
+        "weak_by_stock_yogo": false,
+        "weak_by_rule_of_thumb_10": false
+      },
+      "endogeneity": {
+        "dwh_control_function_robust_stat": 4.558155691067011,
+        "dwh_control_function_robust_p": 0.03276233600272917,
+        "wu_hausman_stat": 13.407761542266092,
+        "wu_hausman_p": 0.00025417547797067057
+      },
+      "overid": {
+        "sargan_stat": 0.9117813595805285,
+        "sargan_p": 0.3396422130123862,
+        "wooldridge_score_stat": 1.1333302373218053,
+        "wooldridge_score_p": 0.28706610646068464
+      },
+      "time_effects": "week"
+    },
+    "hotel_week_fe_both": {
+      "instruments": [
+        "z_seg",
+        "z_chan"
+      ],
+      "controls": [
+        "lead_time",
+        "weekend_share"
+      ],
+      "n_obs": 3615,
+      "n_entities": 42,
+      "n_weeks": 227,
+      "ols": {
+        "elasticity": 0.17514808855791184,
+        "se": 0.13690032925480133
+      },
+      "tsls": {
+        "elasticity": 1.3597477629477555,
+        "se": 3.425331904545174,
+        "ci95": [
+          -5.353779405056777,
+          8.073274930952287
+        ],
+        "pvalue": 0.6913909274601535
+      },
+      "first_stage": {
+        "coefs": {
+          "z_seg": -0.021730131729985253,
+          "z_chan": 0.05451482540876271
+        },
+        "f_conventional": 2.0159400110965406,
+        "f_kleibergen_paap": 0.4769114711708054,
+        "partial_r2": 0.0012046135700791716,
+        "stock_yogo_10pct_size_cv": 19.93,
+        "weak_by_stock_yogo": true,
+        "weak_by_rule_of_thumb_10": true
+      },
+      "endogeneity": {
+        "dwh_control_function_robust_stat": 0.19845307640478116,
+        "dwh_control_function_robust_p": 0.6559723861495741,
+        "wu_hausman_stat": 0.28170011115406723,
+        "wu_hausman_p": 0.595621702225291
+      },
+      "overid": {
+        "sargan_stat": 1.1463460559604726,
+        "sargan_p": 0.2843153563893128,
+        "wooldridge_score_stat": 1.3097684065657673,
+        "wooldridge_score_p": 0.252436590887877
+      },
+      "time_effects": "hotel_week"
+    }
+  },
+  "demand": {
+    "curve_fits": {
+      "City Hotel|A": {
+        "n": 114,
+        "fits": {
+          "constant_elasticity": {
+            "params": [
+              1550.9298245614036,
+              -3.0765132338499656e-22
+            ],
+            "se": [
+              1274.1907120131466,
+              0.18110580569086412
+            ],
+            "rmse": 502.9328147258234,
+            "aic": 1422.2641029862684,
+            "at_bound": true
+          },
+          "linear": {
+            "params": [
+              1550.9298245614034,
+              8.586651746183273e-22
+            ],
+            "se": [
+              282.1086538074486,
+              2.945513469515305
+            ],
+            "rmse": 502.9328147258234,
+            "aic": 1422.2641029862684,
+            "at_bound": true
+          },
+          "logit": {
+            "params": [
+              5212.064902861506,
+              -0.8589185909151984,
+              2.2155808052030515e-15
+            ],
+            "se": [
+              15251277755.922285,
+              4165723.920747518,
+              0.0027435705964457984
+            ],
+            "rmse": 502.93281472584977,
+            "aic": 1424.2641029862802,
+            "at_bound": true
+          }
+        },
+        "best_by_aic": "constant_elasticity",
+        "raw_loglog_slope": 1.5867646723804179,
+        "n_weeks": 114
+      },
+      "City Hotel|D": {
+        "n": 112,
+        "fits": {
+          "constant_elasticity": {
+            "params": [
+              364.8482142857144,
+              -1.2767003776187377e-25
+            ],
+            "se": [
+              447.53928273517795,
+              0.25645995014423195
+            ],
+            "rmse": 210.00698159404078,
+            "aic": 1201.7595337905682,
+            "at_bound": true
+          },
+          "linear": {
+            "params": [
+              364.84821428571433,
+              3.190440519526254e-16
+            ],
+            "se": [
+              101.16984522578318,
+              0.8160158684252955
+            ],
+            "rmse": 210.00698159404084,
+            "aic": 1201.7595337905684,
+            "at_bound": true
+          },
+          "logit": {
+            "params": [
+              1364.8769308988958,
+              -1.0083025777039565,
+              1.1833795541290242e-15
+            ],
+            "se": [
+              17574635117.311146,
+              17574130.54882284,
+              0.003079524211388244
+            ],
+            "rmse": 210.0069815940469,
+            "aic": 1203.7595337905748,
+            "at_bound": true
+          }
+        },
+        "best_by_aic": "constant_elasticity",
+        "raw_loglog_slope": 3.7454078340419588,
+        "n_weeks": 112
+      },
+      "Resort Hotel|A": {
+        "n": 114,
+        "fits": {
+          "constant_elasticity": {
+            "params": [
+              783.9912280162943,
+              -1.934055589941266e-15
+            ],
+            "se": [
+              195.36267916297612,
+              0.057675357086914666
+            ],
+            "rmse": 226.6876085119737,
+            "aic": 1240.5746202260536,
+            "at_bound": true
+          },
+          "linear": {
+            "params": [
+              783.9912280701755,
+              2.0194839173657902e-28
+            ],
+            "se": [
+              46.04364603586691,
+              0.49330125144099946
+            ],
+            "rmse": 226.68760851197362,
+            "aic": 1240.5746202260534,
+            "at_bound": true
+          },
+          "logit": {
+            "params": [
+              3080.3626402871005,
+              -1.0746876777307537,
+              8.290809337699042e-17
+            ],
+            "se": [
+              9832813595.168549,
+              4281891.667310947,
+              0.0008480401764908002
+            ],
+            "rmse": 226.68760851197385,
+            "aic": 1242.5746202260536,
+            "at_bound": true
+          }
+        },
+        "best_by_aic": "linear",
+        "raw_loglog_slope": 0.1902926574241233,
+        "n_weeks": 114
+      }
+    },
+    "arrival_rates": {
+      "City Hotel": {
+        "0-7": {
+          "n_days": 786,
+          "mean": 13.701017811704835,
+          "var": 87.14743845318552,
+          "poisson": {
+            "lambda": 13.701017811704835,
+            "loglik": -3970.7233048021844,
+            "aic": 7943.446609604369,
+            "gof": {
+              "stat": 3897.2901652814685,
+              "df": 17,
+              "pvalue": 0.0
+            }
+          },
+          "negbin": {
+            "mu": 13.701017470796497,
+            "size": 2.5945340720616965,
+            "loglik": -2756.7248800032753,
+            "aic": 5517.449760006551,
+            "dispersion_var_over_mean": 6.280723663771063,
+            "gof": {
+              "stat": 92.80425812566757,
+              "df": 35,
+              "pvalue": 3.950235759077754e-07
+            }
+          },
+          "lr_test_stat": 2427.9968495978183,
+          "lr_test_p": 0.0,
+          "preferred": "negbin"
+        },
+        "8-30": {
+          "n_days": 771,
+          "mean": 16.123216601815823,
+          "var": 204.271810938737,
+          "poisson": {
+            "lambda": 16.123216601815823,
+            "loglik": -5567.953242965399,
+            "aic": 11137.906485930798,
+            "gof": {
+              "stat": 7222.990831740896,
+              "df": 18,
+              "pvalue": 0.0
+            }
+          },
+          "negbin": {
+            "mu": 16.123216598177933,
+            "size": 1.5142782276179245,
+            "loglik": -2912.446309599099,
+            "aic": 5828.892619198198,
+            "dispersion_var_over_mean": 11.647459828793144,
+            "gof": {
+              "stat": 150.04851794954664,
+              "df": 44,
+              "pvalue": 1.69011496414285e-13
+            }
+          },
+          "lr_test_stat": 5311.0138667326,
+          "lr_test_p": 0.0,
+          "preferred": "negbin"
+        },
+        "31-90": {
+          "n_days": 734,
+          "mean": 27.577656675749317,
+          "var": 1144.945530108434,
+          "poisson": {
+            "lambda": 27.577656675749317,
+            "loglik": -10605.426215308953,
+            "aic": 21212.852430617906,
+            "gof": {
+              "stat": 9927.481261119528,
+              "df": 23,
+              "pvalue": 0.0
+            }
+          },
+          "negbin": {
+            "mu": 27.577656097970696,
+            "size": 1.1016576006382532,
+            "loglik": -3180.1888655362704,
+            "aic": 6364.377731072541,
+            "dispersion_var_over_mean": 26.032874172513658,
+            "gof": {
+              "stat": 188.64965325958252,
+              "df": 65,
+              "pvalue": 5.5368327983107036e-14
+            }
+          },
+          "lr_test_stat": 14850.474699545364,
+          "lr_test_p": 0.0,
+          "preferred": "negbin"
+        },
+        "91-180": {
+          "n_days": 704,
+          "mean": 23.498579545454547,
+          "var": 987.8918898713306,
+          "poisson": {
+            "lambda": 23.498579545454547,
+            "loglik": -12272.581860467444,
+            "aic": 24547.16372093489,
+            "gof": {
+              "stat": 15339.73436332688,
+              "df": 21,
+              "pvalue": 0.0
+            }
+          },
+          "negbin": {
+            "mu": 23.498578854670193,
+            "size": 0.577150851262577,
+            "loglik": -2882.1303522158937,
+            "aic": 5768.260704431787,
+            "dispersion_var_over_mean": 41.71479545298188,
+            "gof": {
+              "stat": 79.002996051188,
+              "df": 58,
+              "pvalue": 0.03477440076902785
+            }
+          },
+          "lr_test_stat": 18780.9030165031,
+          "lr_test_p": 0.0,
+          "preferred": "negbin"
+        },
+        "181-365": {
+          "n_days": 609,
+          "mean": 14.339901477832512,
+          "var": 1437.6655269639618,
+          "poisson": {
+            "lambda": 14.339901477832512,
+            "loglik": -12126.385940497272,
+            "aic": 24254.771880994544,
+            "gof": {
+              "stat": 18268.492094794565,
+              "df": 17,
+              "pvalue": 0.0
+            }
+          },
+          "negbin": {
+            "mu": 14.339901386742715,
+            "size": 0.2585915565087623,
+            "loglik": -1948.3562897297652,
+            "aic": 3900.7125794595304,
+            "dispersion_var_over_mean": 56.45386547165476,
+            "gof": {
+              "stat": 85.82802815937353,
+              "df": 38,
+              "pvalue": 1.4730866408089403e-05
+            }
+          },
+          "lr_test_stat": 20356.059301535013,
+          "lr_test_p": 0.0,
+          "preferred": "negbin"
+        },
+        "366-800": {
+          "n_days": 359,
+          "mean": 0.9025069637883009,
+          "var": 132.61337358584524,
+          "poisson": {
+            "lambda": 0.9025069637883009,
+            "loglik": -1631.3670487583054,
+            "aic": 3264.7340975166107,
+            "gof": {
+              "stat": 511.87732136270483,
+              "df": 2,
+              "pvalue": 7.034803328169109e-112
+            }
+          },
+          "negbin": {
+            "mu": 0.9025070569568826,
+            "size": 0.0012823186391061694,
+            "loglik": -36.52529796048958,
+            "aic": 77.05059592097916,
+            "dispersion_var_over_mean": 704.8087332068793,
+            "gof": {
+              "stat": 9.000485425585696e-30,
+              "df": 1,
+              "pvalue": 0.9999999999999976
+            }
+          },
+          "lr_test_stat": 3189.6835015956317,
+          "lr_test_p": 0.0,
+          "preferred": "negbin"
+        }
+      },
+      "Resort Hotel": {
+        "0-7": {
+          "n_days": 786,
+          "mean": 11.305343511450381,
+          "var": 82.96142363981136,
+          "poisson": {
+            "lambda": 11.305343511450381,
+            "loglik": -4011.8925571812733,
+            "aic": 8025.785114362547,
+            "gof": {
+              "stat": 4315.279680012891,
+              "df": 15,
+              "pvalue": 0.0
+            }
+          },
+          "negbin": {
+            "mu": 11.305343344485705,
+            "size": 2.107637927144827,
+            "loglik": -2649.6455184161678,
+            "aic": 5303.2910368323355,
+            "dispersion_var_over_mean": 6.363987428239544,
+            "gof": {
+              "stat": 45.01795722500387,
+              "df": 31,
+              "pvalue": 0.049667009742433564
+            }
+          },
+          "lr_test_stat": 2724.494077530211,
+          "lr_test_p": 0.0,
+          "preferred": "negbin"
+        },
+        "8-30": {
+          "n_days": 771,
+          "mean": 8.132295719844358,
+          "var": 50.53572186568295,
+          "poisson": {
+            "lambda": 8.132295719844358,
+            "loglik": -3361.9786888522963,
+            "aic": 6725.957377704593,
+            "gof": {
+              "stat": 2142.094845431963,
+              "df": 13,
+              "pvalue": 0.0
+            }
+          },
+          "negbin": {
+            "mu": 8.132295674957126,
+            "size": 1.8852136516561473,
+            "loglik": -2384.2524490103096,
+            "aic": 4772.504898020619,
+            "dispersion_var_over_mean": 5.313726281269478,
+            "gof": {
+              "stat": 71.01466659058224,
+              "df": 24,
+              "pvalue": 1.5332567597095501e-06
+            }
+          },
+          "lr_test_stat": 1955.4524796839733,
+          "lr_test_p": 0.0,
+          "preferred": "negbin"
+        },
+        "31-90": {
+          "n_days": 734,
+          "mean": 10.73433242506812,
+          "var": 126.86384014036602,
+          "poisson": {
+            "lambda": 10.73433242506812,
+            "loglik": -4530.410523561626,
+            "aic": 9062.821047123252,
+            "gof": {
+              "stat": 4309.28941969297,
+              "df": 15,
+              "pvalue": 0.0
+            }
+          },
+          "negbin": {
+            "mu": 10.73433238796778,
+            "size": 1.3360158628014516,
+            "loglik": -2497.584902076676,
+            "aic": 4999.169804153352,
+            "dispersion_var_over_mean": 9.034584533644145,
+            "gof": {
+              "stat": 100.4130630797789,
+              "df": 33,
+              "pvalue": 9.940206834528014e-09
+            }
+          },
+          "lr_test_stat": 4065.6512429699005,
+          "lr_test_p": 0.0,
+          "preferred": "negbin"
+        },
+        "91-180": {
+          "n_days": 704,
+          "mean": 10.330965909090908,
+          "var": 187.1463512705289,
+          "poisson": {
+            "lambda": 10.330965909090908,
+            "loglik": -5623.990666678237,
+            "aic": 11249.981333356474,
+            "gof": {
+              "stat": 10941.675989570062,
+              "df": 15,
+              "pvalue": 0.0
+            }
+          },
+          "negbin": {
+            "mu": 10.330965692828903,
+            "size": 0.7827421220549255,
+            "loglik": -2371.47695979668,
+            "aic": 4746.95391959336,
+            "dispersion_var_over_mean": 14.198428194597621,
+            "gof": {
+              "stat": 67.99495151910477,
+              "df": 34,
+              "pvalue": 0.00047430874259796055
+            }
+          },
+          "lr_test_stat": 6505.027413763114,
+          "lr_test_p": 0.0,
+          "preferred": "negbin"
+        },
+        "181-365": {
+          "n_days": 609,
+          "mean": 8.852216748768473,
+          "var": 660.0241768213638,
+          "poisson": {
+            "lambda": 8.852216748768473,
+            "loglik": -7804.603623568681,
+            "aic": 15611.207247137361,
+            "gof": {
+              "stat": 8704.09291521294,
+              "df": 13,
+              "pvalue": 0.0
+            }
+          },
+          "negbin": {
+            "mu": 8.852216700116141,
+            "size": 0.3132822371651215,
+            "loglik": -1766.614195364524,
+            "aic": 3537.228390729048,
+            "dispersion_var_over_mean": 29.25636327236264,
+            "gof": {
+              "stat": 29.79647204084562,
+              "df": 31,
+              "pvalue": 0.5278247188555824
+            }
+          },
+          "lr_test_stat": 12075.978856408314,
+          "lr_test_p": 0.0,
+          "preferred": "negbin"
+        },
+        "366-800": {
+          "n_days": 359,
+          "mean": 0.22562674094707522,
+          "var": 7.633307916154434,
+          "poisson": {
+            "lambda": 0.22562674094707522,
+            "loglik": -390.7012773247338,
+            "aic": 783.4025546494676,
+            "gof": {
+              "stat": 63.690022684368834,
+              "df": 1,
+              "pvalue": 1.4562024149397421e-15
+            }
+          },
+          "negbin": {
+            "mu": 0.22562673044534912,
+            "size": 0.01097577980764363,
+            "loglik": -77.67077299734598,
+            "aic": 159.34154599469196,
+            "dispersion_var_over_mean": 21.556783608962405,
+            "gof": {
+              "stat": 7.084726049752593,
+              "df": 1,
+              "pvalue": 0.007774370323166325
+            }
+          },
+          "lr_test_stat": 626.0610086547756,
+          "lr_test_p": 1.796760103685638e-138,
+          "preferred": "negbin"
+        }
+      }
+    },
+    "pricing": {
+      "assumed_elasticity": -1.5,
+      "unit_cost": 20.0,
+      "room_type": "City Hotel A",
+      "capacity_room_nights_per_week": 1015.0,
+      "weeks": 12,
+      "share_capacity_binding": 1.0,
+      "mean_observed_adr": 117.56265865856021,
+      "mean_optimal_price": 116.88345536425685,
+      "profit_lift_pct": 2.1380640599737433
+    },
+    "estimated_rooms_city": {
+      "A": 145.0,
+      "B": 14.0,
+      "C": 1.0,
+      "D": 57.0,
+      "E": 9.0,
+      "F": 7.0,
+      "G": 4.0,
+      "K": 5.0
+    }
+  },
+  "did": {
+    "log_bookings": {
+      "n_weeks": 112,
+      "n_pre": 26,
+      "basic": {
+        "estimate": 0.2843556107491274,
+        "hac_se": 0.1160059995240001,
+        "hac_p": 0.014237500449019672,
+        "ri": {
+          "estimate": 0.28435561074912746,
+          "p_two_sided": 0.24742268041237114,
+          "p_one_sided": 0.24742268041237114,
+          "n_permutations": 97
+        }
+      },
+      "seasonal": {
+        "estimate": 0.3373854060580612,
+        "hac_se": 0.09014008888486054,
+        "hac_p": 0.00018190809422519047,
+        "ri": {
+          "estimate": 0.3373854060580611,
+          "p_two_sided": 0.10309278350515463,
+          "p_one_sided": 0.10309278350515463,
+          "n_permutations": 97
+        }
+      },
+      "placebo": {
+        "fake_date": "2015-10-05",
+        "n_weeks": 26,
+        "estimate": -0.09871102482868853,
+        "p_two_sided": 0.8,
+        "n_permutations": 15
+      }
+    },
+    "log_adr": {
+      "n_weeks": 112,
+      "n_pre": 26,
+      "basic": {
+        "estimate": 0.173247343316334,
+        "hac_se": 0.21934308564974994,
+        "hac_p": 0.42961748598235106,
+        "ri": {
+          "estimate": 0.17324734331633407,
+          "p_two_sided": 0.3402061855670103,
+          "p_one_sided": 0.18556701030927836,
+          "n_permutations": 97
+        }
+      },
+      "seasonal": {
+        "estimate": 0.16154994717249627,
+        "hac_se": 0.06957604705822679,
+        "hac_p": 0.020237296328953134,
+        "ri": {
+          "estimate": 0.16154994717249632,
+          "p_two_sided": 0.061855670103092786,
+          "p_one_sided": 0.061855670103092786,
+          "n_permutations": 97
+        }
+      },
+      "placebo": {
+        "fake_date": "2015-10-05",
+        "n_weeks": 26,
+        "estimate": 0.7416176838870029,
+        "p_two_sided": 0.5333333333333333,
+        "n_permutations": 15
+      }
+    },
+    "cancel_rate": {
+      "n_weeks": 112,
+      "n_pre": 26,
+      "basic": {
+        "estimate": -0.05329594247001149,
+        "hac_se": 0.04869234337298762,
+        "hac_p": 0.27371618908228534,
+        "ri": {
+          "estimate": -0.053295942470011556,
+          "p_two_sided": 0.44329896907216493,
+          "p_one_sided": 0.44329896907216493,
+          "n_permutations": 97
+        }
+      },
+      "seasonal": {
+        "estimate": -0.07774665369975642,
+        "hac_se": 0.06594763169117246,
+        "hac_p": 0.23843201519373758,
+        "ri": {
+          "estimate": -0.07774665369975634,
+          "p_two_sided": 0.3917525773195876,
+          "p_one_sided": 0.3917525773195876,
+          "n_permutations": 97
+        }
+      },
+      "placebo": {
+        "fake_date": "2015-10-05",
+        "n_weeks": 26,
+        "estimate": -0.11269165712956926,
+        "p_two_sided": 0.6,
+        "n_permutations": 15
+      }
+    },
+    "lead_time": {
+      "n_weeks": 112,
+      "n_pre": 26,
+      "basic": {
+        "estimate": -9.67335615388109,
+        "hac_se": 15.316908979125996,
+        "hac_p": 0.5276825766881249,
+        "ri": {
+          "estimate": -9.6733561538811,
+          "p_two_sided": 0.24742268041237114,
+          "p_one_sided": 0.1958762886597938,
+          "n_permutations": 97
+        }
+      },
+      "seasonal": {
+        "estimate": -8.092699137472026,
+        "hac_se": 18.575189193172662,
+        "hac_p": 0.6630743598892116,
+        "ri": {
+          "estimate": -8.092699137472017,
+          "p_two_sided": 0.31958762886597936,
+          "p_one_sided": 0.24742268041237114,
+          "n_permutations": 97
+        }
+      },
+      "placebo": {
+        "fake_date": "2015-10-05",
+        "n_weeks": 26,
+        "estimate": -24.01099841196337,
+        "p_two_sided": 0.5333333333333333,
+        "n_permutations": 15
+      }
+    }
+  },
+  "matching": {
+    "n": 119228,
+    "n_treated": 14587,
+    "n_control": 104641,
+    "treated_rate": 0.9936244601357374,
+    "control_rate": 0.28377022390841067,
+    "naive_diff": 0.7098542362273267,
+    "n_common_support": 116350,
+    "n_treated_matched": 13328,
+    "n_unique_controls_used": 382,
+    "caliper_logit": 1.1114176904822501,
+    "att_matched": 0.36209483793517405,
+    "att_matched_ci95": [
+      0.35466499099639853,
+      0.37072516506602643
+    ],
+    "att_ipw": 0.27989345399410714,
+    "max_abs_smd_before": 1.794487318855623,
+    "max_abs_smd_after": 0.9003586552079739,
+    "share_smd_below_0.1_after": 0.684931506849315,
+    "rosenbaum": [
+      {
+        "gamma": 1,
+        "p_upper": 0.0
+      },
+      {
+        "gamma": 2,
+        "p_upper": 0.0
+      },
+      {
+        "gamma": 5,
+        "p_upper": 0.0
+      },
+      {
+        "gamma": 10,
+        "p_upper": 2.8255170331422503e-149
+      },
+      {
+        "gamma": 20,
+        "p_upper": 7.338694949545981e-61
+      },
+      {
+        "gamma": 50,
+        "p_upper": 4.976758115179868e-13
+      },
+      {
+        "gamma": 100,
+        "p_upper": 0.026090431524958237
+      },
+      {
+        "gamma": 200,
+        "p_upper": 0.9841923608077116
+      }
+    ],
+    "ps_treated_mean": 0.865419282123299,
+    "ps_control_mean": 0.018791709519150313,
+    "segment_mix_treated": {
+      "Groups": 0.6288,
+      "Offline TA/TO": 0.3432,
+      "Corporate": 0.0229,
+      "Online TA": 0.0038,
+      "Direct": 0.0013
+    },
+    "segment_mix_control": {
+      "Online TA": 0.539,
+      "Offline TA/TO": 0.1836,
+      "Direct": 0.1202,
+      "Groups": 0.1004,
+      "Corporate": 0.0474,
+      "Complementary": 0.0071,
+      "Aviation": 0.0023,
+      "Undefined": 0.0
+    },
+    "tight_caliper_0.05": {
+      "n_treated_matched": 13172,
+      "caliper_logit": 0.27785442262056254,
+      "att_matched": 0.366383237169754,
+      "att_matched_ci95": [
+        0.3585560279380504,
+        0.3749297752808989
+      ],
+      "max_abs_smd_after": 0.9096593098578232,
+      "share_smd_below_0.1_after": 0.6712328767123288
+    }
+  },
+  "uplift": {
+    "treatment": "deposit required (Non Refund or Refundable)",
+    "outcome": "not cancelled",
+    "n_train": 59528,
+    "n_test": 59862,
+    "treated_share": 0.12353630957366614,
+    "ipw": {
+      "t_learner": {
+        "auqc": 0.007775945289539288,
+        "mean_predicted_uplift": -0.5098792212096536,
+        "qini_at_30pct": -0.0296633145533019
+      },
+      "x_learner": {
+        "auqc": -0.0009767391893880308,
+        "mean_predicted_uplift": -0.5843045812814275,
+        "qini_at_30pct": -0.021480574497822494
+      },
+      "class_transformation": {
+        "auqc": 0.017561170229512812,
+        "mean_predicted_uplift": -0.6500881158071982,
+        "qini_at_30pct": 0.0014050922311257875
+      },
+      "random": {
+        "auqc": -0.00023898800752159008,
+        "mean_predicted_uplift": 0.5007605837952934,
+        "qini_at_30pct": -0.03455106025588121
+      }
+    },
+    "unweighted": {
+      "t_learner": {
+        "auqc": -0.00812792126438522,
+        "mean_predicted_uplift": -0.5098792212096536,
+        "qini_at_30pct": -0.0385732970458625
+      },
+      "x_learner": {
+        "auqc": -0.016753351742128338,
+        "mean_predicted_uplift": -0.5843045812814275,
+        "qini_at_30pct": -0.043232159602928866
+      },
+      "class_transformation": {
+        "auqc": -0.006814622793880208,
+        "mean_predicted_uplift": -0.6500881158071982,
+        "qini_at_30pct": -0.0317160948421822
+      },
+      "random": {
+        "auqc": -0.00012146652595888969,
+        "mean_predicted_uplift": 0.5007605837952934,
+        "qini_at_30pct": -0.026118517584613123
+      }
+    },
+    "overall_effect_ipw_per_booking": -0.11425333154652584,
+    "best_model": "class_transformation",
+    "best_top_decile_observed_uplift": 0.1908522497840556,
+    "best_top_decile_predicted_uplift": 0.20233380033565027,
+    "share_predicted_positive": {
+      "t_learner": 0.10270288329825265,
+      "x_learner": 0.034779993986168184,
+      "class_transformation": 0.06281113227088972
+    }
+  },
+  "mip": {
+    "elasticity_-0.8": {
+      "n_vars": 900,
+      "n_binary": 360,
+      "n_constraints": 588,
+      "highs": {
+        "solver": "HiGHS (scipy.optimize.milp)",
+        "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "success": true,
+        "runtime_s": 0.06334799993783236,
+        "objective": 2479158.83178146,
+        "mip_gap": 0.0,
+        "dual_bound": 2479158.83178146
+      },
+      "gurobi": {
+        "solver": "Gurobi 13.0.3",
+        "status": 2,
+        "success": true,
+        "runtime_s": 0.11012389976531267,
+        "objective": 2479158.8317814604,
+        "mip_gap": 0.0,
+        "dual_bound": 2479158.8317814604
+      },
+      "abs_objective_diff": 4.656612873077393e-10,
+      "rel_objective_diff": 1.8783035654602533e-16,
+      "baseline_ref_price_revenue": 2341401.4,
+      "lift_vs_ref_price_pct": 5.883546143837615,
+      "room_types": [
+        "B",
+        "A",
+        "D",
+        "E",
+        "F"
+      ],
+      "capacity_room_nights_per_week": [
+        98.0,
+        1015.0,
+        399.0,
+        63.0,
+        49.0
+      ],
+      "reference_prices": [
+        111.5367469879518,
+        117.60787645348836,
+        155.04896569122099,
+        187.28271676300577,
+        217.98858585858585
+      ],
+      "mean_price_multiplier": 1.2749999999999997
+    },
+    "elasticity_-1.5": {
+      "n_vars": 900,
+      "n_binary": 360,
+      "n_constraints": 588,
+      "highs": {
+        "solver": "HiGHS (scipy.optimize.milp)",
+        "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "success": true,
+        "runtime_s": 17.07562700007111,
+        "objective": 2368291.0045790216,
+        "mip_gap": 6.33668264252275e-07,
+        "dual_bound": 2368292.5052898717
+      },
+      "gurobi": {
+        "solver": "Gurobi 13.0.3",
+        "status": 2,
+        "success": true,
+        "runtime_s": 0.2346644001081586,
+        "objective": 2368291.0045786803,
+        "mip_gap": 0.0,
+        "dual_bound": 2368291.0045786803
+      },
+      "abs_objective_diff": 3.413297235965729e-07,
+      "rel_objective_diff": 1.4412490818764325e-13,
+      "baseline_ref_price_revenue": 2341401.4,
+      "lift_vs_ref_price_pct": 1.148440612490531,
+      "room_types": [
+        "B",
+        "A",
+        "D",
+        "E",
+        "F"
+      ],
+      "capacity_room_nights_per_week": [
+        98.0,
+        1015.0,
+        399.0,
+        63.0,
+        49.0
+      ],
+      "reference_prices": [
+        111.5367469879518,
+        117.60787645348836,
+        155.04896569122099,
+        187.28271676300577,
+        217.98858585858585
+      ],
+      "mean_price_multiplier": 0.9516666666666668
+    },
+    "elasticity_-2.5": {
+      "n_vars": 900,
+      "n_binary": 360,
+      "n_constraints": 588,
+      "highs": {
+        "solver": "HiGHS (scipy.optimize.milp)",
+        "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+        "success": true,
+        "runtime_s": 10.327175800222903,
+        "objective": 2393227.3391020126,
+        "mip_gap": 9.410513743829397e-07,
+        "dual_bound": 2393229.5912518892
+      },
+      "gurobi": {
+        "solver": "Gurobi 13.0.3",
+        "status": 2,
+        "success": true,
+        "runtime_s": 0.1710891998372972,
+        "objective": 2393227.3391019083,
+        "mip_gap": 0.0,
+        "dual_bound": 2393227.3391019083
+      },
+      "abs_objective_diff": 1.043081283569336e-07,
+      "rel_objective_diff": 4.358471368460638e-14,
+      "baseline_ref_price_revenue": 2341401.4,
+      "lift_vs_ref_price_pct": 2.2134581068420145,
+      "room_types": [
+        "B",
+        "A",
+        "D",
+        "E",
+        "F"
+      ],
+      "capacity_room_nights_per_week": [
+        98.0,
+        1015.0,
+        399.0,
+        63.0,
+        49.0
+      ],
+      "reference_prices": [
+        111.5367469879518,
+        117.60787645348836,
+        155.04896569122099,
+        187.28271676300577,
+        217.98858585858585
+      ],
+      "mean_price_multiplier": 0.9500000000000001
+    },
+    "gurobi_available": true
+  },
+  "dp": {
+    "city_all_year_net": {
+      "calibration": {
+        "hotel": "City Hotel",
+        "fares": [
+          149.9708148194805,
+          112.18790359778428,
+          95.41934276820535,
+          73.83348578489371
+        ],
+        "capacity": 224,
+        "buckets_far_to_near": [
+          "366-800",
+          "181-365",
+          "91-180",
+          "31-90",
+          "8-30",
+          "0-7"
+        ],
+        "expected_net_requests_per_night": 167.88398486759144,
+        "cancel_rate": 0.4306486308487754,
+        "negbin_size": 4.794015053950049,
+        "negbin_mu": 168.09596375616667,
+        "n_nights": 793,
+        "months": null,
+        "net_of_cancellations": true,
+        "demand_bucket_class": [
+          [
+            0.004,
+            0.266,
+            0.919,
+            3.178
+          ],
+          [
+            3.827,
+            5.404,
+            10.905,
+            12.162
+          ],
+          [
+            9.14,
+            12.922,
+            11.521,
+            10.411
+          ],
+          [
+            13.405,
+            12.881,
+            11.314,
+            9.464
+          ],
+          [
+            10.678,
+            7.157,
+            5.173,
+            3.625
+          ],
+          [
+            5.368,
+            3.213,
+            2.432,
+            2.514
+          ]
+        ]
+      },
+      "capacity": 224,
+      "periods": 562,
+      "n_paths": 10000,
+      "fares": [
+        149.9708148194805,
+        112.18790359778428,
+        95.41934276820535,
+        73.83348578489371
+      ],
+      "expected_demand_by_class": [
+        42.422061787728936,
+        41.84337678957552,
+        42.26339009468668,
+        41.355156195599776
+      ],
+      "expected_total_demand": 167.88398486759093,
+      "demand_to_capacity": 0.7494820753017452,
+      "dp_expected_value": 18142.532085782736,
+      "emsr_b_protection_levels": [
+        28.820932990096154,
+        66.97901035281177,
+        115.89835128373332
+      ],
+      "emsr_b_reoptimizations": 20,
+      "policies": {
+        "fcfs": {
+          "mean_revenue": 16606.84863236616,
+          "revpar": 74.1377171087775,
+          "revpar_se": 0.2589153466814383,
+          "load_factor": 0.6904035714285713
+        },
+        "emsr_b_static": {
+          "mean_revenue": 16184.361287722117,
+          "revpar": 72.25161289161659,
+          "revpar_se": 0.25228989804176666,
+          "load_factor": 0.6509785714285714
+        },
+        "emsr_b": {
+          "mean_revenue": 16757.887821123226,
+          "revpar": 74.81199920144297,
+          "revpar_se": 0.26725957121834104,
+          "load_factor": 0.6902602678571429
+        },
+        "dp": {
+          "mean_revenue": 16815.34811835079,
+          "revpar": 75.0685183854946,
+          "revpar_se": 0.2706609529619363,
+          "load_factor": 0.6903941964285715
+        }
+      },
+      "lifts": {
+        "dp_vs_emsr_b": {
+          "lift_pct": 0.34288508098936354,
+          "ci95": [
+            0.3257127729575693,
+            0.35974460752478177
+          ]
+        },
+        "dp_vs_fcfs": {
+          "lift_pct": 1.255503019268045,
+          "ci95": [
+            1.1978675376331438,
+            1.3111253551928148
+          ]
+        },
+        "emsr_b_vs_fcfs": {
+          "lift_pct": 0.9094994005226065,
+          "ci95": [
+            0.8675502143060287,
+            0.9500886373370843
+          ]
+        },
+        "dp_vs_emsr_b_static": {
+          "lift_pct": 3.898744098769935,
+          "ci95": [
+            3.8187289908546425,
+            3.98763449624225
+          ]
+        }
+      }
+    },
+    "city_all_year_gross": {
+      "calibration": {
+        "hotel": "City Hotel",
+        "fares": [
+          149.9708148194805,
+          112.18790359778428,
+          95.41934276820535,
+          73.83348578489371
+        ],
+        "capacity": 224,
+        "buckets_far_to_near": [
+          "366-800",
+          "181-365",
+          "91-180",
+          "31-90",
+          "8-30",
+          "0-7"
+        ],
+        "expected_net_requests_per_night": 294.86885245901635,
+        "cancel_rate": 0.4306486308487754,
+        "negbin_size": 4.933873208926997,
+        "negbin_mu": 294.8688768015315,
+        "n_nights": 793,
+        "months": null,
+        "net_of_cancellations": false,
+        "demand_bucket_class": [
+          [
+            0.008,
+            0.468,
+            1.614,
+            5.583
+          ],
+          [
+            6.721,
+            9.492,
+            19.153,
+            21.362
+          ],
+          [
+            16.054,
+            22.696,
+            20.236,
+            18.286
+          ],
+          [
+            23.544,
+            22.624,
+            19.871,
+            16.623
+          ],
+          [
+            18.755,
+            12.57,
+            9.086,
+            6.367
+          ],
+          [
+            9.427,
+            5.643,
+            4.271,
+            4.415
+          ]
+        ]
+      },
+      "capacity": 224,
+      "periods": 986,
+      "n_paths": 10000,
+      "fares": [
+        149.9708148194805,
+        112.18790359778428,
+        95.41934276820535,
+        73.83348578489371
+      ],
+      "expected_demand_by_class": [
+        74.50945775535949,
+        73.49306431273672,
+        74.23076923076846,
+        72.63556116015033
+      ],
+      "expected_total_demand": 294.868852459015,
+      "demand_to_capacity": 1.3163788056206027,
+      "dp_expected_value": 26395.27563359545,
+      "emsr_b_protection_levels": [
+        51.42151409447159,
+        118.66542735695374,
+        204.1923893548537
+      ],
+      "emsr_b_reoptimizations": 20,
+      "policies": {
+        "fcfs": {
+          "mean_revenue": 21400.5851910703,
+          "revpar": 95.53832674584955,
+          "revpar_se": 0.1689617900236975,
+          "load_factor": 0.9096558035714286
+        },
+        "emsr_b_static": {
+          "mean_revenue": 21215.387628571494,
+          "revpar": 94.7115519132656,
+          "revpar_se": 0.24834306100002482,
+          "load_factor": 0.7815151785714286
+        },
+        "emsr_b": {
+          "mean_revenue": 23209.52989223687,
+          "revpar": 103.61397273320031,
+          "revpar_se": 0.2165299557351327,
+          "load_factor": 0.9016763392857143
+        },
+        "dp": {
+          "mean_revenue": 23358.825220903756,
+          "revpar": 104.28046973617748,
+          "revpar_se": 0.25026613381467827,
+          "load_factor": 0.8776236607142858
+        }
+      },
+      "lifts": {
+        "dp_vs_emsr_b": {
+          "lift_pct": 0.6432501190677842,
+          "ci95": [
+            0.5541952730684785,
+            0.7232375012022207
+          ]
+        },
+        "dp_vs_fcfs": {
+          "lift_pct": 9.150404123764622,
+          "ci95": [
+            8.896615693824897,
+            9.383594294359963
+          ]
+        },
+        "emsr_b_vs_fcfs": {
+          "lift_pct": 8.452781477776504,
+          "ci95": [
+            8.294157423830715,
+            8.604855200385844
+          ]
+        },
+        "dp_vs_emsr_b_static": {
+          "lift_pct": 10.103221444069298,
+          "ci95": [
+            9.982840637041354,
+            10.22769246161565
+          ]
+        }
+      }
+    },
+    "resort_summer_net": {
+      "calibration": {
+        "hotel": "Resort Hotel",
+        "fares": [
+          247.11065049543168,
+          178.69285711127114,
+          142.29644112524795,
+          101.9364832916686
+        ],
+        "capacity": 183,
+        "buckets_far_to_near": [
+          "366-800",
+          "181-365",
+          "91-180",
+          "31-90",
+          "8-30",
+          "0-7"
+        ],
+        "expected_net_requests_per_night": 175.75806451612902,
+        "cancel_rate": 0.3389213564943075,
+        "negbin_size": 145.33043521930765,
+        "negbin_mu": 175.75806272648046,
+        "n_nights": 186,
+        "months": [
+          7,
+          8
+        ],
+        "net_of_cancellations": true,
+        "demand_bucket_class": [
+          [
+            0.068,
+            0.085,
+            0.114,
+            0.576
+          ],
+          [
+            5.381,
+            9.703,
+            17.209,
+            18.592
+          ],
+          [
+            11.409,
+            17.693,
+            16.036,
+            12.607
+          ],
+          [
+            12.39,
+            15.436,
+            9.852,
+            4.663
+          ],
+          [
+            7.855,
+            5.648,
+            2.406,
+            1.027
+          ],
+          [
+            1.841,
+            2.744,
+            1.759,
+            0.665
+          ]
+        ]
+      },
+      "capacity": 183,
+      "periods": 589,
+      "n_paths": 10000,
+      "fares": [
+        247.11065049543168,
+        178.69285711127114,
+        142.29644112524795,
+        101.9364832916686
+      ],
+      "expected_demand_by_class": [
+        38.94321880049366,
+        51.30823278305493,
+        47.377302784574034,
+        38.12931014800545
+      ],
+      "expected_total_demand": 175.7580645161281,
+      "demand_to_capacity": 0.9604265820553447,
+      "dp_expected_value": 29172.464374036204,
+      "emsr_b_protection_levels": [
+        34.91705719600843,
+        85.22500790983275,
+        136.00950043328828
+      ],
+      "emsr_b_reoptimizations": 20,
+      "policies": {
+        "fcfs": {
+          "mean_revenue": 28562.72857292043,
+          "revpar": 156.08048400502966,
+          "revpar_se": 0.119254503665943,
+          "load_factor": 0.9355765027322405
+        },
+        "emsr_b_static": {
+          "mean_revenue": 25183.93589703346,
+          "revpar": 137.61713604936318,
+          "revpar_se": 0.11671371221406861,
+          "load_factor": 0.7670874316939891
+        },
+        "emsr_b": {
+          "mean_revenue": 28741.109023088844,
+          "revpar": 157.055240563327,
+          "revpar_se": 0.1289271200990034,
+          "load_factor": 0.9320081967213115
+        },
+        "dp": {
+          "mean_revenue": 28790.39239649374,
+          "revpar": 157.32454861471987,
+          "revpar_se": 0.1306098308840935,
+          "load_factor": 0.9348775956284153
+        }
+      },
+      "lifts": {
+        "dp_vs_emsr_b": {
+          "lift_pct": 0.17147345763623978,
+          "ci95": [
+            0.1628012592681649,
+            0.18055851837499026
+          ]
+        },
+        "dp_vs_fcfs": {
+          "lift_pct": 0.7970660890890935,
+          "ci95": [
+            0.760976726031487,
+            0.831685532744495
+          ]
+        },
+        "emsr_b_vs_fcfs": {
+          "lift_pct": 0.6245217424273974,
+          "ci95": [
+            0.5872750132239862,
+            0.6604754012510311
+          ]
+        },
+        "dp_vs_emsr_b_static": {
+          "lift_pct": 14.32046410142387,
+          "ci95": [
+            14.261501825969964,
+            14.377258811338084
+          ]
+        }
+      }
+    }
+  },
+  "runtime_s": 152.6
+}

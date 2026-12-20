@@ -1,0 +1,13 @@
+model,variable,coef,se,pvalue
+pooled_ols,log_price,-0.769008,0.235529,0.00110424
+pooled_ols,lead_time,0.00898833,0.00134399,2.59571e-11
+pooled_ols,weekend_share,0.305882,0.199555,0.125403
+fe_entity,log_price,0.479606,0.0520039,4.70979e-20
+fe_entity,lead_time,0.00395487,0.000296684,1.20465e-39
+fe_entity,weekend_share,0.224597,0.0858407,0.0089207
+fe_twoway_clustered,log_price,0.463279,0.169918,0.00643177
+fe_twoway_clustered,lead_time,0.00387775,0.000887859,1.29142e-05
+fe_twoway_clustered,weekend_share,0.155383,0.148481,0.295408
+random_effects,log_price,0.456106,0.0519611,2.47267e-18
+random_effects,lead_time,0.00405317,0.000296886,1.82359e-41
+random_effects,weekend_share,0.224404,0.0861908,0.00926162
