@@ -175,9 +175,11 @@ def fit_negbin(x) -> dict:
     m, v = x.mean(), x.var()
     r0 = m * m / (v - m) if v > m else 50.0
 
+    vals, cnt = np.unique(x, return_counts=True)
+
     def nll(theta):
         r, mu = np.exp(theta)
-        return -stats.nbinom.logpmf(x, r, r / (r + mu)).sum()
+        return -(cnt * stats.nbinom.logpmf(vals, r, r / (r + mu))).sum()
 
     res = optimize.minimize(nll, x0=np.log([max(r0, 1e-2), max(m, 1e-3)]), method="Nelder-Mead",
                             options={"xatol": 1e-8, "fatol": 1e-8, "maxiter": 4000})

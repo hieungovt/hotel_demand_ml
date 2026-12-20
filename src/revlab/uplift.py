@@ -171,12 +171,12 @@ def run_uplift(X_train, t_train, y_train, X_test, t_test, y_test, seed: int = 0,
 
 
 def simulate_uplift(n: int = 8000, seed: int = 0):
-    """Randomized experiment with heterogeneous effect tau(x) = 0.3*1[x1>0] - 0.1."""
+    """Randomized experiment with heterogeneous effect tau(x) = 0.4*1[x1>0] - 0.15."""
     rng = np.random.default_rng(seed)
     X = pd.DataFrame({"x1": rng.normal(size=n), "x2": rng.normal(size=n),
                       "x3": rng.uniform(size=n)})
     t = rng.binomial(1, 0.5, n)
-    tau = 0.3 * (X["x1"] > 0) - 0.1
+    tau = 0.4 * (X["x1"] > 0) - 0.15
     base = 0.4 + 0.1 * np.tanh(X["x2"])
     y = rng.binomial(1, np.clip(base + tau * t, 0, 1))
     return X, t, y, tau.to_numpy()
