@@ -22,7 +22,8 @@ st.sidebar.title("🏨 Hotel ML Dashboard")
 st.sidebar.markdown("---")
 
 page = st.sidebar.radio(
-    "Select Feature", ["Cancellation Prediction", "Demand Forecast", "API Health"]
+    "Select Feature",
+    ["Cancellation Prediction", "Demand Forecast", "Revenue Lab", "API Health"],
 )
 
 
@@ -555,3 +556,117 @@ elif page == "API Health":
             st.error(f"❌ Error: {health.get('message', 'Unknown')}")
 
     st.markdown(f"**API Docs**: [{API_URL}/docs]({API_URL}/docs)")
+
+
+elif page == "Revenue Lab":
+    import json
+    from pathlib import Path
+
+    st.title("📈 Revenue Management Lab")
+    st.caption(
+        "Panel data, IV, SciPy, DiD, matching, uplift, MIP and dynamic programming. "
+        "Numbers come from `scripts/run_lab.py` (reports/results.json)."
+    )
+    reports_dir = Path(__file__).parent / "reports"
+
+    @st.cache_data(ttl=600)
+    def load_lab_results(api_url):
+        local = reports_dir / "results.json"
+        if local.exists():
+            return json.loads(local.read_text()), "local reports/results.json"
+        try:
+            r = requests.get(f"{api_url}/revlab/results", timeout=30)
+            r.raise_for_status()
+            return r.json(), f"{api_url}/revlab/results"
+        except Exception as e:
+            return None, str(e)
+
+    res, source = load_lab_results(API_URL)
+    if res is None:
+        st.error(f"No lab results available ({source}). Run `python scripts/run_lab.py`.")
+    else:
+        st.caption(f"Source: {source}")
+        h = res["panel"]["hausman"]
+        iv = res["iv"]["week_fe_z_seg"]
+        m = res["matching"]
+        dpn = res["dp"]["city_all_year_net"]["lifts"]["dp_vs_emsr_b"]
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("Hausman test", h["preferred"].replace("_", " "), f"p = {h['pvalue']:.2g}",
+                  delta_color="off")
+        c2.metric(
+            "2SLS elasticity",
+            f"{iv['tsls']['elasticity']:.2f}",
+            f"OLS {iv['ols']['elasticity']:.2f}, F={iv['first_stage']['f_kleibergen_paap']:.0f}",
+            delta_color="off",
+        )
+        c3.metric(
+            "Non Refund ATT",
+            f"{100 * m['att_matched']:.1f} pts",
+            f"naive {100 * m['naive_diff']:.1f} pts",
+            delta_color="off",
+        )
+        c4.metric(
+            "DP vs EMSR-b RevPAR",
+            f"{dpn['lift_pct']:+.2f}%",
+            f"CI [{dpn['ci95'][0]:.2f}, {dpn['ci95'][1]:.2f}]",
+            delta_color="off",
+        )
+
+        tabs = st.tabs(["Report", "Figures", "Optimal price", "Booking control"])
+        with tabs[0]:
+            md = reports_dir / "REVENUE_LAB_REPORT.md"
+            if md.exists():
+                st.markdown(md.read_text(encoding="utf-8").split("## 1.")[0])
+            st.json({k: res[k] for k in ("did", "mip")}, expanded=False)
+        with tabs[1]:
+            figs = sorted((reports_dir / "figures").glob("*.png"))
+            if not figs:
+                st.info("Figures are available after running the lab locally.")
+            for f in figs:
+                st.image(str(f), caption=f.stem.replace("_", " "))
+        with tabs[2]:
+            st.subheader("Revenue-maximising price (constant-elasticity demand)")
+            col1, col2 = st.columns(2)
+            ref_p = col1.number_input("Reference price (EUR)", 20.0, 1000.0, 120.0)
+            ref_q = col1.number_input("Demand at reference price", 1.0, 10000.0, 900.0)
+            cap = col1.number_input("Capacity (0 = none)", 0.0, 10000.0, 1015.0)
+            elas = col2.slider("Assumed elasticity", -4.0, -0.2, -1.5, 0.1)
+            cost = col2.number_input("Variable cost per room-night", 0.0, 500.0, 20.0)
+            if st.button("Optimise price", type="primary"):
+                payload = {
+                    "reference_price": ref_p,
+                    "reference_demand": ref_q,
+                    "elasticity": elas,
+                    "unit_cost": cost,
+                    "capacity": cap if cap > 0 else None,
+                }
+                try:
+                    r = requests.post(f"{API_URL}/revlab/optimal-price", json=payload, timeout=30)
+                    r.raise_for_status()
+                    st.json(r.json())
+                except Exception as e:
+                    st.error(f"API error: {e}")
+        with tabs[3]:
+            st.subheader("Dynamic-programming booking control")
+            col1, col2 = st.columns(2)
+            rem = col1.number_input("Rooms remaining", 0, 1000, 20)
+            per = col1.number_input("Booking periods remaining", 1, 5000, 50)
+            fc = col2.selectbox("Fare class (0 = highest)", [0, 1, 2, 3], index=3)
+            if st.button("Accept or reject?", type="primary"):
+                try:
+                    r = requests.post(
+                        f"{API_URL}/revlab/booking-control",
+                        json={"remaining_capacity": rem, "periods_remaining": per,
+                              "fare_class": fc},
+                        timeout=30,
+                    )
+                    r.raise_for_status()
+                    out = r.json()
+                    show = st.success if out["accept"] else st.warning
+                    show(
+                        f"{'ACCEPT' if out['accept'] else 'REJECT'}: fare EUR {out['fare']:.2f} "
+                        f"vs bid price EUR {out['bid_price']:.2f}"
+                    )
+                    st.json(out)
+                except Exception as e:
+                    st.error(f"API error: {e}")

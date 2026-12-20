@@ -3,25 +3,27 @@ FastAPI REST API for Hotel Booking Predictions
 CRISP-DM Phase 6: Deployment
 """
 
+import os
+import sys
+from typing import List
+
+import pandas as pd
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from typing import List, Optional
-import pandas as pd
-import numpy as np
-import sys
-import os
 
 # Add src to path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from classification_model import CancellationClassifier
-from time_series_model import DemandForecaster
+from classification_model import CancellationClassifier  # noqa: E402
+from revlab.api import router as revlab_router  # noqa: E402
+from time_series_model import DemandForecaster  # noqa: E402
 
 app = FastAPI(
     title="Hotel Booking Prediction API",
-    description="ML API for cancellation prediction and demand forecasting",
-    version="1.0.0",
+    description="ML API for cancellation prediction, demand forecasting and revenue management",
+    version="1.1.0",
 )
+app.include_router(revlab_router)
 
 # Load models on startup
 MODELS_DIR = os.path.join(os.path.dirname(__file__), "..", "models")

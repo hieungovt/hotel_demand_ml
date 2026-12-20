@@ -1,0 +1,5 @@
+spec,time_fe,instruments,n,ols,ols_se,tsls,tsls_se,first_stage_F_conv,first_stage_F_KP,stock_yogo_cv,partial_r2,dwh_p,sargan_p
+week_fe_z_seg,week,z_seg,3638,0.421391,0.166519,0.750134,0.276731,1442.06,109.312,16.38,0.292979,0.0275824,
+week_fe_z_chan,week,z_chan,3618,0.426337,0.167897,0.710103,0.268126,1498.12,119.712,16.38,0.302155,0.0400195,
+week_fe_both,week,z_seg+z_chan,3615,0.425533,0.167777,0.7262,0.270634,778.033,57.2218,19.93,0.310464,0.0327623,0.339642
+hotel_week_fe_both,hotel_week,z_seg+z_chan,3615,0.175148,0.1369,1.35975,3.42533,2.01594,0.476911,19.93,0.00120461,0.655972,0.284315

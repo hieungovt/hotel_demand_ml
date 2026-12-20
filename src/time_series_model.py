@@ -3,13 +3,14 @@ Time Series Model Module
 CRISP-DM Phase 4: Modeling - Demand Forecasting
 """
 
-import pandas as pd
-import numpy as np
-from statsmodels.tsa.arima.model import ARIMA
-from statsmodels.tsa.statespace.sarimax import SARIMAX
-import joblib
 import os
 import warnings
+
+import joblib
+import numpy as np
+import pandas as pd
+from statsmodels.tsa.arima.model import ARIMA
+from statsmodels.tsa.statespace.sarimax import SARIMAX
 
 warnings.filterwarnings("ignore")
 
@@ -161,7 +162,6 @@ class DemandForecaster:
 
     def save(self, filepath: str):
         """Save model to disk."""
-        import json
         from prophet.serialize import model_to_json
 
         os.makedirs(os.path.dirname(filepath), exist_ok=True)
@@ -195,9 +195,8 @@ class DemandForecaster:
     @classmethod
     def load(cls, filepath: str) -> "DemandForecaster":
         """Load model from disk."""
-        import json
-        from prophet.serialize import model_from_json
         import pandas as pd
+        from prophet.serialize import model_from_json
 
         data = joblib.load(filepath)
 
@@ -225,9 +224,9 @@ class DemandForecaster:
 if __name__ == "__main__":
     # Example usage
     from preprocessing import (
-        load_data,
         clean_data,
         engineer_features,
+        load_data,
         prepare_time_series_data,
     )
 

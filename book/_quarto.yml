@@ -5,7 +5,7 @@ project:
 book:
   title: "Hotel Booking Cancellation Prediction"
   subtitle: "A CRISP-DM Machine Learning Project"
-  author: "Data Science Team"
+  author: "hieungovt"
   date: "2026-02-04"
   chapters:
     - index.qmd
@@ -15,6 +15,7 @@ book:
     - 04_modeling.qmd
     - 05_evaluation.qmd
     - 06_deployment.qmd
+    - 07_revenue_lab.qmd
 
 format:
   html:
